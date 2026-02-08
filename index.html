@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Palak 💖</title>
+
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    font-family: Georgia, serif;
+    color: white;
+    overflow-y: auto;
+  }
+
+  .card {
+    width: 90%;
+    max-width: 420px;
+    background: rgba(20,14,28,0.85);
+    padding: 22px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+
+  img {
+    width: 100%;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 1.45rem;
+    line-height: 1.4;
+    white-space: pre-line;
+    margin-bottom: 18px;
+    min-height: 6em;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 12px;
+  }
+
+  button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 999px;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  #yesBtn { background: #ff5fa2; color: white; transition: all .4s ease; }
+  #noBtn { background: #333; color: white; }
+
+  #backBtn {
+    display: none;
+    margin-top: 14px;
+    padding: 10px;
+    font-size: .9rem;
+    background: transparent;
+    color: #ffb6d9;
+    border: 1px solid #ffb6d9;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .confetti {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    top: -10px;
+    animation: fall linear forwards;
+    z-index: 999;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(110vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop src="bridgerton_calm.mp3"></audio>
+<audio id="yesMusic" loop src="her_song.mp3"></audio>
+
+<div class="card">
+  <img id="img" src="home.jpg">
+  <h1 id="text"></h1>
+
+  <div class="buttons">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 🙈</button>
+  </div>
+
+  <button id="backBtn">⬅ Go Back</button>
+</div>
+
+<script>
+const textEl = document.getElementById("text");
+const img = document.getElementById("img");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const backBtn = document.getElementById("backBtn");
+const bgMusic = document.getElementById("bgMusic");
+const yesMusic = document.getElementById("yesMusic");
+
+let step = 0;
+let typing;
+
+const scenes = [
+  {
+    text:
+`From binging shows under blankets,
+stealing snacks, and saving gifts just in case… 💕
+
+Hi Palak, my pookie 💖
+Will you be my Valentine?`,
+    img: "home.jpg"
+  },
+  {
+    text:
+`Okay okay… 🥺
+What if I buy you flowers 🌸`,
+    img: "flowers.jpg"
+  },
+  {
+    text:
+`WAIT 😳
+What if I buy Barbie
+for my favourite doll 🎀`,
+    img: "barbie.jpg"
+  },
+  {
+    text:
+`Last card, promise 🕯️
+I will watch Bridgerton with you…`,
+    img: "bridgerton_together.jpg"
+  }
+];
+
+const yesMessages = [
+  "Phew 😮‍💨 I saved all the gifts. Love youuu 💖",
+  "FLOWERSSS IT IS 🌸 For my Valentine",
+  "HAPPY VALENTINE’S MY BARBIE ❤️❤️",
+  "I knew you would melt for Bridgerton 🕯️ Happy Valentine’s, my binge partner for life ❤️❤️"
+];
+
+function typeText(text) {
+  clearInterval(typing);
+  textEl.textContent = "";
+  let i = 0;
+  typing = setInterval(() => {
+    textEl.textContent += text.charAt(i);
+    i++;
+    if (i >= text.length) clearInterval(typing);
+  }, 40);
+}
+
+function showScene() {
+  typeText(scenes[step].text);
+  img.src = scenes[step].img;
+}
+
+function startMusicOnce() {
+  bgMusic.play();
+  document.removeEventListener('click', startMusicOnce);
+}
+
+document.addEventListener('click', startMusicOnce);
+
+noBtn.onclick = () => {
+  if (step < scenes.length - 1) {
+    step++;
+    yesBtn.style.flex = 1 + step * 1.2;
+    showScene();
+    if (step === 3) {
+      noBtn.style.display = 'none';
+      yesBtn.style.flex = 5;
+    }
+  }
+};
+
+yesBtn.onclick = () => {
+  bgMusic.pause();
+  yesMusic.play();
+  typeText(yesMessages[step]);
+  img.src = "sunglasses.jpg";
+  launchConfetti();
+
+  if (step < 3) {
+    backBtn.style.display = 'block';
+  } else {
+    yesBtn.style.display = 'none';
+    noBtn.style.display = 'none';
+    backBtn.style.display = 'none';
+  }
+};
+
+backBtn.onclick = () => {
+  yesMusic.pause();
+  bgMusic.play();
+  backBtn.style.display = 'none';
+  showScene();
+};
+
+function launchConfetti() {
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.backgroundColor = `hsl(${Math.random()*360},80%,60%)`;
+    c.style.animationDuration = 2 + Math.random() * 2 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+showScene();
+</script>
+
+</body>
+</html>
